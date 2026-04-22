@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riesgo & Resiliencia — Lección Kauai</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2236;
+    --border: #ffffff12;
+    --teal: #00d4b1;
+    --gold: #f5c842;
+    --red: #ff4d6d;
+    --blue: #4da6ff;
+    --purple: #a78bfa;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --correct: #00d4b1;
+    --wrong: #ff4d6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, #00d4b115 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, #4da6ff0d 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 60% 10%, #a78bfa08 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 20px; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── START SCREEN ── */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--teal) 60%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* MODES */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .mode-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all .25s ease;
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .25s;
+  }
+  .mode-card.teal::before { background: linear-gradient(135deg, #00d4b115, transparent); }
+  .mode-card.gold::before { background: linear-gradient(135deg, #f5c84215, transparent); }
+  .mode-card.red::before  { background: linear-gradient(135deg, #ff4d6d15, transparent); }
+  .mode-card:hover { border-color: currentColor; transform: translateY(-4px); }
+  .mode-card:hover::before { opacity: 1; }
+  .mode-card.teal { color: var(--teal); }
+  .mode-card.gold { color: var(--gold); }
+  .mode-card.red  { color: var(--red); }
+  .mode-icon { font-size: 2.4rem; margin-bottom: 14px; }
+  .mode-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .mode-desc { font-size: .9rem; color: var(--muted); line-height: 1.5; }
+  .mode-meta {
+    margin-top: 12px;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* LEADERBOARD */
+  .leaderboard-preview {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .lb-title {
+    font-family: 'Syne', sans-serif;
+    font-size: .85rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .lb-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-rank { width: 28px; text-align: center; font-weight: 700; font-size: .9rem; }
+  .lb-rank.gold { color: var(--gold); }
+  .lb-rank.silver { color: #a0aec0; }
+  .lb-rank.bronze { color: #cd7f32; }
+  .lb-name { flex: 1; font-size: .95rem; }
+  .lb-score { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--teal); }
+  .lb-stars { font-size: .75rem; }
+
+  /* NAME INPUT */
+  .name-form {
+    display: flex;
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto 32px;
+  }
+  .name-input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .name-input:focus { border-color: var(--teal); }
+  .name-input::placeholder { color: var(--muted); }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .2s ease;
+    letter-spacing: .5px;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--teal), #00a891);
+    color: #000;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px #00d4b140; }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-sm { padding: 10px 20px; font-size: .85rem; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+  .quiz-player {
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .quiz-player span { color: var(--text); font-weight: 600; }
+  .quiz-stats {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .stat-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-pill.score { color: var(--gold); border-color: #f5c84230; }
+  .stat-pill.streak { color: var(--teal); border-color: #00d4b130; }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--blue));
+    border-radius: 4px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* TIMER */
+  .timer-ring {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring circle { fill: none; stroke-width: 4; }
+  .timer-bg { stroke: var(--border); }
+  .timer-fill {
+    stroke: var(--teal);
+    stroke-dasharray: 163;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset .1s linear, stroke .5s;
+    stroke-linecap: round;
+  }
+  .timer-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* QUESTION CARD */
+  .question-num {
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .question-category {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .cat-conceptos  { background: #4da6ff20; color: var(--blue); border: 1px solid #4da6ff30; }
+  .cat-datos      { background: #f5c84220; color: var(--gold); border: 1px solid #f5c84230; }
+  .cat-hallazgos  { background: #00d4b120; color: var(--teal); border: 1px solid #00d4b130; }
+  .cat-aplicacion { background: #a78bfa20; color: var(--purple); border: 1px solid #a78bfa30; }
+  .cat-evidencia  { background: #ff4d6d20; color: var(--red); border: 1px solid #ff4d6d30; }
+
+  .question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 28px;
+    min-height: 64px;
+  }
+
+  /* OPTIONS */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .option-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all .2s ease;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.4;
+  }
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .8rem;
+    flex-shrink: 0;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    transform: translateY(-2px);
+  }
+  .option-btn:hover:not(:disabled) .option-letter {
+    background: var(--teal);
+    color: #000;
+    border-color: var(--teal);
+  }
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: #00d4b115;
+    animation: correctPulse .4s ease;
+  }
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    color: #000;
+    border-color: var(--correct);
+  }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: #ff4d6d15;
+    animation: wrongShake .4s ease;
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* FEEDBACK */
+  .feedback-box {
+    display: none;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--correct);
+    font-size: .92rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .feedback-box.show { display: block; animation: fadeIn .3s ease; }
+  .feedback-box.wrong-fb { border-left-color: var(--wrong); }
+  .feedback-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    margin-bottom: 6px;
+  }
+  .feedback-box.show .feedback-title { color: var(--correct); }
+  .feedback-box.wrong-fb .feedback-title { color: var(--wrong); }
+
+  /* COMBO */
+  .combo-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 100;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 3rem;
+    color: var(--gold);
+    text-shadow: 0 0 40px #f5c84280;
+    pointer-events: none;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+    opacity: 0;
+  }
+  .combo-popup.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  .combo-popup.hide {
+    transform: translate(-50%, -80%) scale(.8);
+    opacity: 0;
+  }
+
+  /* STARS ANIMATION */
+  .star-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99;
+    font-size: 1.5rem;
+    animation: starFloat 1s ease forwards;
+  }
+  @keyframes starFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+  }
+
+  /* NEXT BTN */
+  .next-row { text-align: center; }
+
+  /* ── RESULT SCREEN ── */
+  .result-hero { text-align: center; padding: 48px 20px 32px; }
+  .result-grade {
+    font-family: 'Syne', sans-serif;
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-label {
+    font-size: .9rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .stars-row {
+    font-size: 2.4rem;
+    margin-bottom: 28px;
+    letter-spacing: 4px;
+  }
+  .result-msg {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 40px;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* LEADERBOARD FULL */
+  .lb-full {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .lb-full-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .review-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 16px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .review-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .review-q { font-size: .9rem; margin-bottom: 8px; color: var(--text); }
+  .review-correct { font-size: .85rem; color: var(--correct); margin-bottom: 4px; }
+  .review-wrong { font-size: .85rem; color: var(--wrong); }
+  .review-icon { font-size: .9rem; margin-right: 6px; }
+
+  .actions-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  /* MODO CRUCIGRAMA VISUAL */
+  .bank-screen { padding: 20px 0 60px; }
+  .bank-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .bank-title { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; }
+  .question-bank {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .bank-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .bank-item-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .bank-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: .9rem;
+    flex-shrink: 0;
+    color: #000;
+  }
+  .bank-q {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    flex: 1;
+  }
+  .bank-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-left: 50px;
+  }
+  .bank-option { font-size: .9rem; color: var(--muted); }
+  .bank-option.correct-opt { color: var(--correct); font-weight: 600; }
+  .bank-answer {
+    padding-left: 50px;
+    font-size: .85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    line-height: 1.6;
+  }
+  .bank-answer strong { color: var(--teal); }
+
+  /* PRINT */
+  @media print {
+    body::before, .hero-actions, .btn { display: none; }
+    .bank-item { break-inside: avoid; }
+    body { background: white; color: black; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="combo-popup" id="comboPopup"></div>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════ START ═══════════════════════════════ -->
+  <div class="screen active" id="startScreen">
+    <div class="hero">
+      <div class="badge">Estudio Longitudinal de Kauai · Werner, 1993</div>
+      <h1>Riesgo, Resiliencia<br>y Recuperación</h1>
+      <p>Pon a prueba tus conocimientos sobre el artículo de Emmy Werner. Compite, gana estrellas y sube al ranking.</p>
+
+      <div class="name-form">
+        <input class="name-input" id="nameInput" type="text" placeholder="Tu nombre o apodo..." maxlength="20" />
+        <button class="btn btn-primary" onclick="saveName()">Listo</button>
+      </div>
+    </div>
+
+    <div class="leaderboard-preview" id="lbPreview">
+      <div class="lb-title">🏆 Tabla de Líderes</div>
+      <div id="lbRows"><p style="color:var(--muted);font-size:.9rem">Aún no hay registros. ¡Sé el primero!</p></div>
+    </div>
+
+    <div class="modes-grid">
+      <div class="mode-card teal" onclick="startMode('normal')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-title">Modo Rápido</div>
+        <div class="mode-desc">20 preguntas con 20 segundos cada una. Responde rápido para bonus de puntos.</div>
+        <div class="mode-meta">20 preguntas · 20 seg</div>
+      </div>
+      <div class="mode-card gold" onclick="startMode('survival')">
+        <div class="mode-icon">💀</div>
+        <div class="mode-title">Supervivencia</div>
+        <div class="mode-desc">3 vidas. Un error de más y termina el juego. ¿Cuántas aguantas sin fallar?</div>
+        <div class="mode-meta">Sin límite · 3 vidas</div>
+      </div>
+      <div class="mode-card red" onclick="showBank()">
+        <div class="mode-icon">📋</div>
+        <div class="mode-title">Banco Completo</div>
+        <div class="mode-desc">Ve todas las preguntas con respuestas y explicaciones. Ideal para estudiar antes.</div>
+        <div class="mode-meta">30 preguntas · Respuestas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ QUIZ ═══════════════════════════════ -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-header">
+      <div class="quiz-player">Jugando como: <span id="playerName">—</span></div>
+      <div class="quiz-stats">
+        <div class="stat-pill score">⭐ <span id="scoreDisplay">0</span></div>
+        <div class="stat-pill streak" id="streakPill" style="display:none">🔥 <span id="streakDisplay">0</span></div>
+        <div id="livesDisplay"></div>
+      </div>
+      <div class="timer-ring" id="timerRing">
+        <svg width="60" height="60" viewBox="0 0 60 60">
+          <circle class="timer-bg" cx="30" cy="30" r="26"/>
+          <circle class="timer-fill" id="timerCircle" cx="30" cy="30" r="26"/>
+        </svg>
+        <div class="timer-text" id="timerText">20</div>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div class="question-num" id="questionNum">Pregunta 1 de 20</div>
+    <div id="questionCategory"></div>
+    <div class="question-text" id="questionText"></div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div id="feedbackText"></div>
+    </div>
+
+    <div class="next-row">
+      <button class="btn btn-primary" id="nextBtn" style="display:none" onclick="nextQuestion()">
+        Siguiente →
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ RESULT ════════════════════════════ -->
+  <div class="screen" id="resultScreen">
+    <div class="result-hero">
+      <div class="result-grade" id="finalGrade"></div>
+      <div class="result-label">Puntuación Final</div>
+      <div class="stars-row" id="starsRow"></div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="r-correct" style="color:var(--teal)">0</div>
+          <div class="stat-label">Correctas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="r-wrong" style="color:var(--red)">0</div>
+          <div class="stat-label">Incorrectas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="r-streak" style="color:var(--gold)">0</div>
+          <div class="stat-label">Mejor Racha</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lb-full">
+      <div class="lb-full-title">🏆 Tabla de Líderes</div>
+      <div id="lbFull"></div>
+    </div>
+
+    <div class="review-title">Revisión de Respuestas</div>
+    <div id="reviewList"></div>
+
+    <div class="actions-row">
+      <button class="btn btn-primary" onclick="retryQuiz()">Jugar de Nuevo</button>
+      <button class="btn btn-secondary" onclick="goHome()">Inicio</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════ BANCO ════════════════════════════════ -->
+  <div class="screen bank-screen" id="bankScreen">
+    <div class="bank-header">
+      <div class="bank-title">📋 Banco Completo de Preguntas</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sm btn-secondary" onclick="window.print()">🖨 Imprimir</button>
+        <button class="btn btn-sm btn-secondary" onclick="goHome()">← Volver</button>
+      </div>
+    </div>
+    <div class="question-bank" id="bankList"></div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  BANCO DE PREGUNTAS — 30 preguntas con explicaciones
+// ══════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    cat: "conceptos",
+    q: "¿Cuál es la definición de 'vulnerabilidad' según Werner en el Estudio de Kauai?",
+    opts: [
+      "La presencia confirmada de un trastorno mental diagnosticado",
+      "La susceptibilidad a resultados negativos del desarrollo tras la exposición a factores de riesgo graves",
+      "La incapacidad permanente de adaptarse al entorno social",
+      "El nivel socioeconómico bajo combinado con falta de educación"
+    ],
+    ans: 1,
+    exp: "Werner define vulnerabilidad como la susceptibilidad a resultados negativos del desarrollo —no un diagnóstico definitivo, sino una predisposición ante factores de riesgo como estrés perinatal, pobreza o psicopatología parental."
+  },
+  {
+    cat: "datos",
+    q: "¿En qué año comenzó el Estudio Longitudinal de Kauai y cuántos bebés incluyó inicialmente?",
+    opts: ["1945, con 500 bebés", "1955, con 698 bebés", "1960, con 850 bebés", "1950, con 400 bebés"],
+    ans: 1,
+    exp: "El estudio comenzó en 1955 con todos los 698 bebés nacidos ese año en la isla hawaiana de Kauai. Fue un estudio pionero por incluir a toda la cohorte de nacimientos de una comunidad completa."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué proporción de niños de alto riesgo se convirtió en adultos competentes y afectuosos, sin desarrollar problemas graves?",
+    opts: ["1 de cada 10", "1 de cada 5", "1 de cada 3", "1 de cada 2"],
+    ans: 2,
+    exp: "Uno de cada tres niños de alto riesgo (n=72 de 201) se convirtió en adultos competentes, seguros y afectuosos, a pesar de haber sido expuestos a 4 o más factores de riesgo antes de los 2 años. Este hallazgo es el núcleo del concepto de resiliencia en el estudio."
+  },
+  {
+    cat: "hallazgos",
+    q: "Según el estudio, ¿cuántos factores de riesgo o más debían acumularse antes de los 2 años para que se incrementara significativamente la probabilidad de problemas?",
+    opts: ["1 o más", "2 o más", "3 o más", "4 o más"],
+    ans: 3,
+    exp: "Los niños que encontraron cuatro o más factores de riesgo antes de los 2 años (pobreza, estrés perinatal, discordia familiar crónica, etc.) eran los que con mayor frecuencia desarrollaban problemas graves a los 10 y 18 años. El efecto acumulativo es clave."
+  },
+  {
+    cat: "conceptos",
+    q: "¿Cómo se denominan en el artículo los factores que amortiguaron el impacto del riesgo y permitieron la adaptación exitosa?",
+    opts: ["Factores de compensación", "Factores de protección", "Factores de resiliencia activa", "Factores de recuperación biológica"],
+    ans: 1,
+    exp: "Werner utiliza consistentemente el término 'factores de protección' (protective factors) para referirse a las características individuales, familiares o comunitarias que actuaron como amortiguadores y permitieron a los niños de alto riesgo desarrollarse saludablemente."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Cuál fue un rasgo temperamental destacado en los niños resilientes ya desde el primer año de vida?",
+    opts: [
+      "Alta tolerancia al aislamiento social",
+      "Tendencia al retraimiento y la introspección",
+      "Temperamento activo, sociable y fácil de tratar",
+      "Rigidez en rutinas y hábitos"
+    ],
+    ans: 2,
+    exp: "Los bebés resilientes eran descritos como 'muy activos', 'afectuosos' (las niñas) y 'de buen carácter y fáciles de tratar' (los niños). Su temperamento les ayudaba a suscitar respuestas positivas de cuidadores, lo que a su vez fortalecía sus vínculos y su red de apoyo."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué papel desempeñó tener al menos un cuidador estable en la infancia de los niños resilientes?",
+    opts: [
+      "Fue irrelevante si el niño tenía habilidades cognitivas superiores",
+      "Permitió establecer un vínculo seguro que actuó como base para el desarrollo",
+      "Solo fue importante en niños sin problemas de salud",
+      "Fue útil únicamente en el caso de niñas, no de niños"
+    ],
+    ans: 1,
+    exp: "Todos los niños resilientes tuvieron la oportunidad de establecer un vínculo estrecho con al menos un cuidador que les brindó atención positiva. Este vínculo temprano fue fundamental —si no venía de los padres, lo daban abuelos, hermanos mayores o cuidadores habituales."
+  },
+  {
+    cat: "aplicacion",
+    q: "¿Qué implicación clínica tiene el hallazgo de que 'si el progenitor está incapacitado, otras personas pueden asumir el rol facilitador'?",
+    opts: [
+      "Que el tratamiento debe centrarse exclusivamente en los padres biológicos",
+      "Que los programas de intervención deben fortalecer redes informales de apoyo (abuelos, vecinos, maestros)",
+      "Que los niños sin padres presentes están condenados a tener problemas",
+      "Que la intervención institucional formal es siempre más efectiva que el apoyo informal"
+    ],
+    ans: 1,
+    exp: "Werner concluye que los vínculos informales con familiares, allegados y comunidad son preferidos por niños y familias a los contactos con burocracias formales. Los programas deben fortalecer —no desplazar— estas redes naturales de protección."
+  },
+  {
+    cat: "datos",
+    q: "¿Hasta qué edad fue el seguimiento más reciente reportado en el artículo de 1993?",
+    opts: ["18 años", "25 años", "32 años", "40 años"],
+    ans: 2,
+    exp: "El seguimiento más reciente descrito en este artículo fue a los 32 años de edad. Esta etapa corresponde a la 'transición de los 30 años', considerada el pico biológico de la adultez y uno de los períodos más estresantes del ciclo vital adulto."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Cuál fue el criterio para que se considerara una 'adaptación adulta fallida' en el estudio?",
+    opts: [
+      "Tener un trabajo de salario mínimo o vivir con familiares",
+      "Antecedentes penales, abuso, manutención morosa o trastornos psiquiátricos crónicos",
+      "No haberse casado antes de los 30 años",
+      "No haber completado estudios universitarios"
+    ],
+    ans: 1,
+    exp: "Los indicadores de adaptación fallida incluían: antecedentes penales, historial de abuso conyugal o infantil, manutención morosa, y trastornos psicosomáticos o psiquiátricos crónicos. Werner usó tanto el relato propio del individuo como sus registros comunitarios."
+  },
+  {
+    cat: "hallazgos",
+    q: "En cuanto a las madres adolescentes de la cohorte, ¿qué porcentaje había obtenido educación adicional a los 32 años?",
+    opts: ["30%", "45%", "60%", "80%"],
+    ans: 2,
+    exp: "El 60% de las madres adolescentes de Kauai había obtenido educación adicional más allá del diploma de preparatoria para los 32 años. Su situación mejoró significativamente con el tiempo, refutando el estereotipo de madres adolescentes como 'beneficiarias crónicas de asistencia social'."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué factor protector fue particularmente potente para los hombres jóvenes de alto riesgo con antecedentes delictivos?",
+    opts: [
+      "La psicoterapia individual intensiva",
+      "El enlistamiento en el ejército o el matrimonio con un cónyuge estable",
+      "El acceso a trabajos de alta remuneración",
+      "La mudanza a una ciudad grande con más oportunidades"
+    ],
+    ans: 1,
+    exp: "Para varios jóvenes con antecedentes delictivos, el enlistamiento en las fuerzas militares o el matrimonio con un cónyuge estable resultaron ser alternativas prometedoras. El ejército ofrecía estructura, responsabilidad, desarrollo de habilidades y oportunidades educativas."
+  },
+  {
+    cat: "conceptos",
+    q: "¿Qué teoría de Scarr y McCartney (1983) se menciona para explicar cómo los individuos resilientes 'eligieron sus propios nichos'?",
+    opts: [
+      "La teoría del aprendizaje social observacional",
+      "La teoría de los efectos del genotipo → ambiente",
+      "El modelo del estrés-afrontamiento transaccional",
+      "La teoría del apego seguro de Bowlby"
+    ],
+    ans: 1,
+    exp: "Scarr y McCartney propusieron tres tipos de efectos genotipo→ambiente: pasivo (entornos dados por padres biológicos), evocativo (respuestas que el individuo suscita en otros) y activo (la persona selecciona entornos). Los resilientes mostraron un desplazamiento hacia el tipo activo al buscar entornos más compatibles."
+  },
+  {
+    cat: "aplicacion",
+    q: "Según el artículo, ¿qué habilidad académica específica fue uno de los predictores más potentes de la adaptación adulta exitosa?",
+    opts: [
+      "Las habilidades matemáticas en sexto grado",
+      "La lectura efectiva lograda hacia cuarto grado",
+      "El dominio de un segundo idioma en la adolescencia",
+      "Las habilidades artísticas y creativas en primaria"
+    ],
+    ans: 1,
+    exp: "Las habilidades de lectura efectivas logradas para el cuarto grado (alrededor de los 9-10 años) fueron uno de los predictores más potentes de adaptación adulta exitosa. Más de la mitad de los fracasos escolares detectados a los 10 años se debían a deficiencias en lectura."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Cómo influyó el nivel educativo del progenitor del sexo opuesto en los hijos de alto riesgo?",
+    opts: [
+      "No tuvo impacto significativo en ninguno de los grupos",
+      "Solo benefició a los niños de familias con ingresos medios",
+      "Fue un factor protector significativo: cada grado adicional fortaleció el vínculo entre competencia parental e infantil",
+      "Fue protector solo para las niñas, no para los niños"
+    ],
+    ans: 2,
+    exp: "El nivel educativo del progenitor del sexo opuesto (padres para las mujeres, madres para los hombres) fue un factor protector significativo. Cada año adicional de educación —especialmente la graduación de preparatoria— fortalecía la competencia parental, la calidad de las interacciones y la salud de los niños."
+  },
+  {
+    cat: "conceptos",
+    q: "¿Qué son los 'actos de ayuda obligatoria' (required helpfulness) mencionados por Rachman (1979) y Werner?",
+    opts: [
+      "Castigos escolares disfrazados de servicio comunitario",
+      "Tareas socialmente útiles que los jóvenes realizan para proteger a otros, fomentando autoestima y autoeficacia",
+      "Programas de asistencia social gubernamental para familias vulnerables",
+      "Terapias grupales basadas en el apoyo mutuo entre pares"
+    ],
+    ans: 1,
+    exp: "Los actos de ayuda obligatoria son tareas socialmente deseables que los jóvenes realizan para prevenir que otros sufran —cuidar hermanos, manejar el hogar, trabajar part-time. Werner los identificó como cruciales para el desarrollo de autoestima y autoeficacia en los resilientes."
+  },
+  {
+    cat: "datos",
+    q: "¿Qué porcentaje aproximado de la cohorte de 1955 creció en situación de pobreza?",
+    opts: ["30%", "45%", "54%", "70%"],
+    ans: 2,
+    exp: "Aproximadamente el 54% de la cohorte creció en la pobreza, criados por padres que eran trabajadores semicalificados o no calificados en las plantaciones locales de azúcar y piña, y por madres que no habían terminado la preparatoria."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué diferencia encontró Werner entre factores protectores para hombres y mujeres de alto riesgo?",
+    opts: [
+      "Los factores individuales internos (autoestima, temperamento) tuvieron más impacto en las mujeres; el apoyo externo fue más importante para los hombres",
+      "Los hombres se beneficiaron más de los factores individuales internos que las mujeres",
+      "No hubo diferencias de género en la eficacia de los factores protectores",
+      "Los factores económicos fueron más determinantes para las mujeres que para los hombres"
+    ],
+    ans: 0,
+    exp: "Werner encontró que los factores internos del individuo (temperamento, autoestima, locus de control) tuvieron un impacto mayor en las mujeres de alto riesgo, mientras que las fuentes externas de apoyo (familia, mentores, comunidad) marcaron una mayor diferencia en los hombres de alto riesgo."
+  },
+  {
+    cat: "aplicacion",
+    q: "Según Rutter (1987, citado por Werner), ¿cuáles son los procesos de protección que generan cambios en las trayectorias de riesgo a adaptación?",
+    opts: [
+      "Diagnóstico temprano, medicación y hospitalización preventiva",
+      "Reducir el impacto del riesgo, evitar reacciones negativas en cadena, promover autoestima y abrir oportunidades",
+      "Separación de los niños de sus familias disfuncionales y colocación en hogares de acogida",
+      "Intervención exclusiva de profesionales especializados en salud mental"
+    ],
+    ans: 1,
+    exp: "Rutter identificó cuatro procesos protectores clave: (a) reducir el impacto del riesgo, (b) reducir la probabilidad de reacciones negativas en cadena, (c) promover autoestima y autoeficacia, y (d) abrir oportunidades. Werner los observó en acción en los niños resilientes de su estudio."
+  },
+  {
+    cat: "datos",
+    q: "¿Qué porcentaje de los jóvenes delincuentes de la cohorte NO continuó con una carrera criminal en la adultez?",
+    opts: ["Uno de cada cuatro", "Tres de cada cuatro hombres y el 90% de las mujeres", "La mitad exacta", "Menos de uno de cada cinco"],
+    ans: 1,
+    exp: "La mayoría de los 103 jóvenes delincuentes no continuó delinquiendo en la adultez: tres cuartas partes de los varones y el 90% de las mujeres con delitos juveniles evitaron ser arrestados al llegar a la adultez. El factor protector más importante fue el núcleo familiar intacto."
+  },
+  {
+    cat: "conceptos",
+    q: "¿Qué campo científico emergente menciona Werner al final del artículo como marco idóneo para interpretar sus hallazgos?",
+    opts: [
+      "La neurociencia del desarrollo",
+      "La psicología cognitivo-conductual",
+      "La psicopatología del desarrollo",
+      "La psicología positiva de Seligman"
+    ],
+    ans: 2,
+    exp: "Werner sitúa sus hallazgos en el campo emergente de la psicopatología del desarrollo, un enfoque que subraya la interacción recíproca entre la teoría normal del desarrollo y los hallazgos de poblaciones de alto riesgo (Cicchetti y Toth, 1992)."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué proporción de adultos en la cohorte terminó con problemas graves de adaptación que incluían al menos dos condiciones (matrimonio roto, antecedentes penales, etc.)?",
+    opts: ["Uno de cada doce (8%)", "Uno de cada seis (18%)", "Uno de cada tres (33%)", "Uno de cada cuatro (25%)"],
+    ans: 1,
+    exp: "Aproximadamente uno de cada seis (18%) de la cohorte se convirtió en un adulto con problemas graves de afrontamiento. Dos tercios de ellos habían sido jóvenes de alto riesgo expuestos a pobreza y desorganización familiar desde temprano."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Cuál fue el hallazgo sobre los niños resilientes y su autoconcepto al graduarse de preparatoria?",
+    opts: [
+      "Presentaban autoconcepto negativo pero compensaban con logros académicos",
+      "Su autoconcepto era igual al de sus pares sin factores de riesgo",
+      "Habían desarrollado un autoconcepto positivo y locus de control interno",
+      "Su autoconcepto era frágil y dependía completamente de la aprobación externa"
+    ],
+    ans: 2,
+    exp: "Al graduarse de preparatoria, los jóvenes resilientes habían desarrollado un autoconcepto positivo y un locus de control interno. En el Inventario Psicológico de California mostraban actitudes más responsables, comprometidas con los demás y orientadas al logro."
+  },
+  {
+    cat: "aplicacion",
+    q: "¿Por qué Warner advierte que los hallazgos sobre resiliencia podrían no aplicarse universalmente a culturas no occidentales?",
+    opts: [
+      "Porque la resiliencia es un concepto exclusivo de la psicología anglosajona",
+      "Porque los factores protectores, valores y expectativas de rol varían enormemente entre culturas, y un atributo protector en un contexto puede ser negativo en otro",
+      "Porque los estudios realizados fuera de EE.UU. han demostrado resultados contradictorios",
+      "Porque la pobreza en culturas no occidentales no genera vulnerabilidad psicológica"
+    ],
+    ans: 1,
+    exp: "Werner hace un llamado a la cautela: los estudios se han centrado en sociedades urbanas industrializadas. Los entornos físicos, costumbres de crianza y valores varían enormemente en Asia, África y América Latina. Un atributo protector en un contexto puede tener efectos negativos en otro (Masten, 1990)."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué roles comunitarios o sociales tomaron algunos de los jóvenes con problemas de salud mental que se recuperaron en la adultez?",
+    opts: [
+      "Se aislaron progresivamente y rechazaron toda ayuda institucional",
+      "Se convirtieron a comunidades religiosas que les brindaban estructura, seguridad y sentido de misión",
+      "Emigraron a otros países en busca de mejores condiciones",
+      "Regresaron a sus hogares de infancia como única fuente de estabilidad"
+    ],
+    ans: 1,
+    exp: "Una minoría significativa (1 de 5 hombres, 1 de 3 mujeres con problemas de salud mental) se convirtió a religiones fundamentalistas que les aseguraban salvación, seguridad y misión. Para la mayoría, la fe —no necesariamente formal— les permitía dar sentido a sus experiencias traumáticas."
+  },
+  {
+    cat: "evidencia",
+    q: "¿Qué modelo teórico de Horowitz (1987) respalda los hallazgos de Werner sobre la interacción entre el individuo y el entorno?",
+    opts: [
+      "El modelo de resiliencia por etapas fijas",
+      "El modelo estructural-conductual del desarrollo",
+      "El modelo cognitivo de vulnerabilidad al estrés",
+      "El modelo ecológico de Bronfenbrenner"
+    ],
+    ans: 1,
+    exp: "El modelo estructural-conductual de Horowitz asume que la adecuación del desarrollo en cada dominio conductual resulta de los factores orgánicos individuales actuando con los aspectos del entorno que facilitan o impiden el desarrollo. Esto explica por qué la resiliencia varía entre personas y momentos del ciclo vital."
+  },
+  {
+    cat: "datos",
+    q: "¿Qué porcentaje de los individuos resilientes de alto riesgo pudo ser contactado en el seguimiento de adultez?",
+    opts: ["65%", "75%", "88%", "95%"],
+    ans: 2,
+    exp: "Werner logró obtener datos en la adultez del 88% de los individuos resilientes de alto riesgo, del 90% de las madres adolescentes y del 80% de los jóvenes con problemas graves de salud mental o delincuencia. Es una tasa de retención excepcionalmente alta para un estudio de 40 años."
+  },
+  {
+    cat: "hallazgos",
+    q: "¿Qué grupos específicos identifica Werner como los más vulnerables y prioritarios para programas de intervención?",
+    opts: [
+      "Adolescentes de zonas urbanas con bajo rendimiento escolar general",
+      "Hijos de inmigrantes de primera generación",
+      "Prematuros de alto riesgo, hijos de padres con psicopatología grave, niños maltratados sin raíces comunitarias, y preadolescentes con trastornos de conducta y mala lectura",
+      "Niños en zonas rurales sin acceso a tecnología educativa"
+    ],
+    ans: 2,
+    exp: "Werner señala como más vulnerables: sobrevivientes prematuros de neonatal, hijos de padres con psicopatología grave (adicciones, esquizofrenia), niños maltratados criados por madres solteras aisladas, y preadolescentes con trastornos de conducta y pobres habilidades de lectura —especialmente varones."
+  },
+  {
+    cat: "conceptos",
+    q: "¿Cómo se llama la obra principal publicada por Werner y Smith en 1992 que resume los hallazgos del estudio hasta la adultez?",
+    opts: [
+      "Vulnerable but Invincible (Vulnerables pero Invencibles)",
+      "Overcoming the Odds: High Risk Children from Birth to Adulthood",
+      "The Kauai Children Come of Age",
+      "Risk and Resilience across the Lifespan"
+    ],
+    ans: 1,
+    exp: "La obra principal que describe los hallazgos hasta la adultez es 'Overcoming the Odds: High Risk Children from Birth to Adulthood' (Werner & Smith, 1992, Cornell University Press). El libro anterior de 1989, 'Vulnerable but Invincible', describía los resultados hasta los 18 años."
+  },
+  {
+    cat: "aplicacion",
+    q: "¿Qué conclusión central sobre la esperanza y la resiliencia cierra el artículo de Werner?",
+    opts: [
+      "Que la resiliencia es un rasgo genético inamovible con el que se nace o no",
+      "Que solo los programas de intervención profesional pueden generar resiliencia duradera",
+      "Que la sensación de confianza en que las probabilidades pueden superarse fue el componente central de la adaptación exitosa, y que esta esperanza puede desarrollarse en cualquier etapa de la vida",
+      "Que los efectos de la adversidad temprana son permanentes e irreversibles"
+    ],
+    ans: 2,
+    exp: "Werner concluye que el componente central de la adaptación exitosa fue 'una sensación de confianza en que las probabilidades pueden superarse'. Esta esperanza se desarrolló temprano en los más afortunados, pero muchos tuvieron una segunda oportunidad —incluso a través de encuentros fortuitos con personas que abrieron oportunidades."
+  },
+  {
+    cat: "evidencia",
+    q: "¿Qué nombre tiene el libro de 1989 de Werner y Smith que contrasta a los niños resilientes con sus pares de alto riesgo que sí desarrollaron problemas?",
+    opts: [
+      "Children of Kauai: Developmental Outcomes",
+      "Vulnerable but Invincible: A Longitudinal Study",
+      "Risk and Recovery: The Kauai Cohort Study",
+      "Protective Factors in Child Development"
+    ],
+    ans: 1,
+    exp: "'Vulnerable but Invincible: A Longitudinal Study of Resilient Children and Youth' (Werner & Smith, 1989) es la obra donde se contrasta sistemáticamente a los niños resilientes con sus pares de alto riesgo que sí desarrollaron problemas en las dos primeras décadas de vida."
+  },
+];
+
+// ══════════════════════════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════════════════════════
+let state = {
+  player: '', mode: 'normal',
+  questions: [], current: 0,
+  score: 0, streak: 0, bestStreak: 0,
+  lives: 3, answered: false,
+  timer: null, timeLeft: 20,
+  history: [], // {q, chosen, correct}
+};
+
+const CAT_LABELS = {
+  conceptos: 'Conceptos Clave',
+  datos: 'Datos del Estudio',
+  hallazgos: 'Hallazgos',
+  aplicacion: 'Aplicación Clínica',
+  evidencia: 'Evidencia y Teoría',
+};
+
+function saveName() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (!val) { document.getElementById('nameInput').style.borderColor = 'var(--red)'; return; }
+  state.player = val;
+  document.getElementById('nameInput').style.borderColor = 'var(--teal)';
+}
+
+function startMode(mode) {
+  if (!state.player) {
+    document.getElementById('nameInput').focus();
+    document.getElementById('nameInput').style.borderColor = 'var(--red)';
+    return;
+  }
+  state.mode = mode;
+  state.current = 0; state.score = 0; state.streak = 0;
+  state.bestStreak = 0; state.lives = 3; state.history = [];
+
+  const pool = [...QUESTIONS].sort(() => Math.random() - .5);
+  state.questions = mode === 'normal' ? pool.slice(0, 20) : pool;
+
+  showScreen('quizScreen');
+  document.getElementById('playerName').textContent = state.player;
+  renderLives();
+  loadQuestion();
+}
+
+function renderLives() {
+  if (state.mode !== 'survival') { document.getElementById('livesDisplay').innerHTML = ''; return; }
+  let h = '';
+  for (let i = 0; i < 3; i++) h += i < state.lives ? '❤️' : '🖤';
+  document.getElementById('livesDisplay').innerHTML = `<span style="font-size:1.2rem">${h}</span>`;
+}
+
+function loadQuestion() {
+  const total = state.mode === 'normal' ? state.questions.length : state.questions.length;
+  if (state.current >= total || (state.mode === 'survival' && state.lives <= 0)) {
+    endGame(); return;
+  }
+
+  const q = state.questions[state.current];
+  state.answered = false;
+
+  // progress
+  const pct = (state.current / (state.mode === 'normal' ? 20 : state.questions.length)) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('questionNum').textContent =
+    `Pregunta ${state.current + 1} de ${state.mode === 'normal' ? 20 : state.questions.length}`;
+
+  // category
+  const catEl = document.getElementById('questionCategory');
+  catEl.innerHTML = `<span class="question-category cat-${q.cat}">${CAT_LABELS[q.cat]}</span>`;
+
+  document.getElementById('questionText').textContent = q.q;
+
+  // options
+  const grid = document.getElementById('optionsGrid');
+  const letters = ['A', 'B', 'C', 'D'];
+  grid.innerHTML = q.opts.map((o, i) => `
+    <button class="option-btn" onclick="selectAnswer(${i})">
+      <span class="option-letter">${letters[i]}</span>
+      <span>${o}</span>
+    </button>
+  `).join('');
+
+  // feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  // score/streak display
+  document.getElementById('scoreDisplay').textContent = state.score;
+  const sp = document.getElementById('streakPill');
+  if (state.streak >= 2) {
+    sp.style.display = 'flex';
+    document.getElementById('streakDisplay').textContent = state.streak;
+  } else {
+    sp.style.display = 'none';
+  }
+
+  // timer
+  startTimer();
+}
+
+let timerInterval = null;
+function startTimer() {
+  clearInterval(timerInterval);
+  state.timeLeft = 20;
+  updateTimerUI(20);
+  timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI(state.timeLeft);
+    if (state.timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!state.answered) timeOut();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(t) {
+  const el = document.getElementById('timerText');
+  const fill = document.getElementById('timerCircle');
+  el.textContent = t;
+  const pct = t / 20;
+  fill.style.strokeDashoffset = 163 * (1 - pct);
+  fill.style.stroke = t > 10 ? 'var(--teal)' : t > 5 ? 'var(--gold)' : 'var(--red)';
+  el.style.color = t > 10 ? 'var(--text)' : t > 5 ? 'var(--gold)' : 'var(--red)';
+}
+
+function timeOut() {
+  state.answered = true;
+  const q = state.questions[state.current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+  showFeedback(false, '⏰ ¡Tiempo agotado!', q.exp);
+  state.streak = 0;
+  if (state.mode === 'survival') { state.lives--; renderLives(); }
+  state.history.push({ q: q.q, chosen: -1, correct: q.ans, opts: q.opts });
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function selectAnswer(idx) {
+  if (state.answered) return;
+  clearInterval(timerInterval);
+  state.answered = true;
+  const q = state.questions[state.current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = idx === q.ans;
+  state.history.push({ q: q.q, chosen: idx, correct: q.ans, opts: q.opts });
+
+  if (correct) {
+    btns[idx].classList.add('correct');
+    const timeBonus = Math.floor(state.timeLeft * 5);
+    const base = 100;
+    const streakBonus = state.streak >= 2 ? state.streak * 20 : 0;
+    const total = base + timeBonus + streakBonus;
+    state.score += total;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    showFeedback(true, `✅ ¡Correcto! +${total} pts`, q.exp);
+    spawnStars(btns[idx]);
+    if (state.streak >= 3) showCombo(state.streak);
+    document.getElementById('scoreDisplay').textContent = state.score;
+    if (state.streak >= 2) {
+      document.getElementById('streakPill').style.display = 'flex';
+      document.getElementById('streakDisplay').textContent = state.streak;
+    }
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    state.streak = 0;
+    document.getElementById('streakPill').style.display = 'none';
+    showFeedback(false, '❌ Incorrecto', q.exp);
+    if (state.mode === 'survival') { state.lives--; renderLives(); }
+  }
+
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function showFeedback(correct, title, text) {
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show' + (correct ? '' : ' wrong-fb');
+  document.getElementById('feedbackTitle').textContent = title;
+  document.getElementById('feedbackText').textContent = text;
+}
+
+function showCombo(streak) {
+  const msgs = {3:'🔥 RACHA ×3', 4:'⚡ RACHA ×4', 5:'💥 IMPARABLE ×5'};
+  const msg = msgs[streak] || `🌟 RACHA ×${streak}!`;
+  const el = document.getElementById('comboPopup');
+  el.textContent = msg;
+  el.className = 'combo-popup show';
+  setTimeout(() => { el.className = 'combo-popup hide'; }, 1400);
+  setTimeout(() => { el.className = 'combo-popup'; }, 1800);
+}
+
+function spawnStars(btn) {
+  const rect = btn.getBoundingClientRect();
+  const emojis = ['⭐','✨','🌟','💫'];
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('div');
+    s.className = 'star-burst';
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = (rect.left + Math.random()*rect.width) + 'px';
+    s.style.top  = (rect.top  + Math.random()*rect.height/2) + 'px';
+    s.style.animationDelay = (i * 0.1) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+  }
+}
+
+function nextQuestion() {
+  state.current++;
+  if (state.mode === 'survival' && state.lives <= 0) { endGame(); return; }
+  if (state.mode === 'normal' && state.current >= 20) { endGame(); return; }
+  loadQuestion();
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  saveScore();
+  showScreen('resultScreen');
+  renderResults();
+}
+
+// ── LEADERBOARD ──
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem('kauai_lb') || '[]'); } catch { return []; }
+}
+function saveScore() {
+  const lb = getLeaderboard();
+  lb.push({ name: state.player, score: state.score, streak: state.bestStreak, correct: state.history.filter(h=>h.chosen===h.correct).length, date: new Date().toLocaleDateString('es') });
+  lb.sort((a,b) => b.score - a.score);
+  const top = lb.slice(0, 10);
+  try { localStorage.setItem('kauai_lb', JSON.stringify(top)); } catch {}
+}
+
+function renderLeaderboardPreview() {
+  const lb = getLeaderboard();
+  const rows = document.getElementById('lbRows');
+  if (!lb.length) { rows.innerHTML = '<p style="color:var(--muted);font-size:.9rem">Aún no hay registros. ¡Sé el primero!</p>'; return; }
+  rows.innerHTML = lb.slice(0,5).map((e,i) => {
+    const cls = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
+    return `<div class="lb-row"><span class="lb-rank ${cls}">${medal}</span><span class="lb-name">${e.name}</span><span class="lb-score">${e.score} pts</span><span class="lb-stars">🎯${e.correct}</span></div>`;
+  }).join('');
+}
+
+function renderResults() {
+  const correct = state.history.filter(h => h.chosen === h.correct).length;
+  const total   = state.history.length;
+  const wrong   = total - correct;
+  const pct     = total ? Math.round((correct/total)*100) : 0;
+
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent   = wrong;
+  document.getElementById('r-streak').textContent  = state.bestStreak;
+  document.getElementById('finalGrade').textContent = `${state.score}`;
+
+  const stars = pct >= 90 ? '⭐⭐⭐' : pct >= 70 ? '⭐⭐' : pct >= 50 ? '⭐' : '';
+  const msgs = {
+    90: '🏆 ¡Excelente! Dominas el Estudio de Kauai.',
+    70: '👏 ¡Muy bien! Tienes sólidos conocimientos del artículo.',
+    50: '📖 Buen intento. Repasa los hallazgos principales.',
+    0:  '💪 Sigue estudiando. ¡La próxima vez te irá mejor!'
+  };
+  document.getElementById('starsRow').textContent = stars;
+  document.getElementById('resultMsg').textContent = pct >= 90 ? msgs[90] : pct >= 70 ? msgs[70] : pct >= 50 ? msgs[50] : msgs[0];
+
+  // Leaderboard
+  const lb = getLeaderboard();
+  document.getElementById('lbFull').innerHTML = lb.map((e,i) => {
+    const isMe = e.name === state.player && e.score === state.score;
+    const cls  = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const medal= i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
+    return `<div class="lb-row" style="${isMe?'background:#00d4b110;border-radius:8px;padding:8px 6px;':''}">
+      <span class="lb-rank ${cls}">${medal}</span>
+      <span class="lb-name">${isMe?'<strong>'+e.name+'</strong>':e.name}</span>
+      <span class="lb-score">${e.score} pts</span>
+      <span class="lb-stars">✅${e.correct} · 🔥${e.streak}</span>
+    </div>`;
+  }).join('');
+
+  // Review
+  const rev = document.getElementById('reviewList');
+  rev.innerHTML = state.history.map((h, i) => {
+    const ok = h.chosen === h.correct;
+    return `<div class="review-item">
+      <div class="review-q"><strong>P${i+1}:</strong> ${h.q}</div>
+      ${!ok && h.chosen >= 0 ? `<div class="review-wrong"><span class="review-icon">❌</span>Tu respuesta: ${h.opts[h.chosen]}</div>` : ''}
+      ${!ok && h.chosen < 0 ? `<div class="review-wrong"><span class="review-icon">⏰</span>No respondiste a tiempo</div>` : ''}
+      <div class="review-correct"><span class="review-icon">✅</span>Correcta: ${h.opts[h.correct]}</div>
+    </div>`;
+  }).join('');
+}
+
+function retryQuiz() { startMode(state.mode); }
+function goHome() {
+  showScreen('startScreen');
+  renderLeaderboardPreview();
+}
+
+// ── BANK ──
+function showBank() {
+  showScreen('bankScreen');
+  const colors = ['var(--teal)','var(--gold)','var(--blue)','var(--purple)','var(--red)'];
+  const letters = ['A','B','C','D'];
+  document.getElementById('bankList').innerHTML = QUESTIONS.map((q,i) => `
+    <div class="bank-item">
+      <div class="bank-item-header">
+        <div class="bank-num" style="background:${colors[i%colors.length]}">${i+1}</div>
+        <div>
+          <span class="question-category cat-${q.cat}">${CAT_LABELS[q.cat]}</span>
+          <div class="bank-q">${q.q}</div>
+        </div>
+      </div>
+      <div class="bank-options">
+        ${q.opts.map((o,j) => `<div class="bank-option ${j===q.ans?'correct-opt':''}">${letters[j]}. ${o}${j===q.ans?' ✓':''}</div>`).join('')}
+      </div>
+      <div class="bank-answer"><strong>Explicación:</strong> ${q.exp}</div>
+    </div>
+  `).join('');
+}
+
+// ── UTILS ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── INIT ──
+renderLeaderboardPreview();
+</script>
+</body>
+</html>
